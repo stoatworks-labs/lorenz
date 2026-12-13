@@ -280,8 +280,7 @@ through `AdvanceForTest`: no frame timing can leak into a measurement.
 - **Arena on macOS once only** (7.29.0, 2026-12-13; README Status): registration,
   defaults, the clock at ~120 fps, Orbit Sync's bar phase, Mix 0, Colour By
   Clip's landing, motion steering and every control were checked there. Avenue,
-  Windows and other Arena versions are still assumed. The source's description
-  still says "A million points" (default 256k).
+  Windows and other Arena versions are still assumed.
 - **Windows** has never been built. The CMake has the WIN32 branch from coralline.
 - **Unpublished exponents** (Aizawa, Thomas, Halvorsen, Dadras, Clifford, De
   Jong) are held to the CPU references only, not to the literature.

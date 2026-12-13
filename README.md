@@ -273,8 +273,8 @@ The build at `76637be`, in Arena 7.29.0 on an Apple M4 Max at about 120 fps (a
   swarm at Speed 0 only while the clip moves; at Motion Lag 0 it stops at once,
   at 0.30 s it is bit-still 6.1 s later, at 1.62 s still moving after 25 s.
   A high Motion Gain saturates the steer, which holds the Morph still.
-- **Not right yet:** the source's description in Arena still says "A million
-  points"; the default has been 256k since `76637be`.
+- The descriptions Arena showed in that run still said "a million points";
+  both now say up to four million, 256k by default.
 
 The offline harness:
 

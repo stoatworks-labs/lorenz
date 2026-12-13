@@ -33,7 +33,7 @@ static CFFGLPluginInfo PluginInfo(
 	0,                            // Plugin major version number
 	1,                            // Plugin minor version number
 	FF_SOURCE,                    // Plugin type
-	"A million points, each following the same chaotic system, drawn where they are: the cloud's density is the "
+	"Up to four million points (256k by default), each following the same chaotic system, drawn where they are: the cloud's density is the "
 	"attractor's own measure. Lorenz, Aizawa, Thomas, Halvorsen, Rossler, Dadras and Chen flows, Clifford and De "
 	"Jong maps.\n\n"
 	"Shape A and Shape B pick two of them; Morph blends their parameters (one system) or their drawn positions "

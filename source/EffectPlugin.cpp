@@ -28,7 +28,7 @@ static CFFGLPluginInfo PluginInfo(
 	0,                          // Plugin major version number
 	1,                          // Plugin minor version number
 	FF_EFFECT,                  // Plugin type
-	"A strange attractor as a swarm of a million points that the clip paints: each point takes the clip's colour "
+	"A strange attractor as a swarm of up to four million points (256k by default) that the clip paints: each point takes the clip's colour "
 	"where it lands, so the picture is seen through the moving cloud.\n\n"
 	"Composite puts the swarm over the clip, reveals the clip only where the swarm is, or shows the swarm alone. "
 	"The clip's motion, measured a second, pushes the Morph toward Shape B and speeds the flow. Mix 0 is the clip.",

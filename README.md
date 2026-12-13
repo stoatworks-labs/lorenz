@@ -65,6 +65,14 @@ macOS builds are signed and notarised and open normally. The Windows builds are 
 
 <!-- downloads:end -->
 
+## Video
+
+> **Photosensitivity warning:** at some settings these plugins can sweep bright shapes past
+> fast enough to flash. Measured frame by frame, nothing in the video goes over three
+> flashes a second.
+
+[![Lorenz: strange attractors as clouds of points, for Resolume](docs/video-thumb.png)](https://www.youtube.com/watch?v=nCojI4f8lVs)
+
 ## The one idea
 
 **A cloud of points, each following the same dynamical system, drawn where they

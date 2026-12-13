@@ -35,31 +35,40 @@ float hash01( uint index, uint salt )
 	return float( pcg( index + pcg( salt ) ) ) * ( 1.0 / 4294967296.0 );
 }
 
+//Rejection from the cube (the square), so the seed is built of adds,
+//multiplies and compares only: Apple's software renderer evaluates sin, cos
+//and pow differently from one draw to the next (the same seed into two
+//textures differed in the last bit), and a seed must be the same anywhere.
+//Sixteen tries miss with probability 0.48^16 = 8e-6 (a disc 0.21^16); a miss
+//takes the last try halved, still inside.
 vec3 ball( uint index, uint salt, bool disc )
 {
-	float u1 = hash01( index, salt * 3u + 1u );
-	float u2 = hash01( index, salt * 3u + 2u );
-	float u3 = hash01( index, salt * 3u + 3u );
-	float phi = 6.28318530718 * u2;
-	if( disc )
-		return sqrt( u3 ) * vec3( cos( phi ), sin( phi ), 0.0 );
-	float z = 2.0 * u1 - 1.0;
-	float s = sqrt( max( 1.0 - z * z, 0.0 ) );
-	return pow( u3, 1.0 / 3.0 ) * vec3( s * cos( phi ), s * sin( phi ), z );
+	vec3 q = vec3( 0.0 );
+	for( uint k = 0u; k < 16u; ++k )
+	{
+		uint s = ( salt * 16u + k ) * 3u;
+		q      = 2.0 * vec3( hash01( index, s + 1u ), hash01( index, s + 2u ), disc ? 0.5 : hash01( index, s + 3u ) ) - 1.0;
+		if( dot( q, q ) <= 1.0 )
+			return q;
+	}
+	return 0.5 * q;
 }
 
 //A seed: a ball (a map: a disc) about the start point. With Spin, turned
 //to a random angle about the system's z axis as well: Aizawa turns every
 //point about z at the same rate d, so a cloud seeded in a ball keeps its
 //angle for ever, a lump going round, and never draws the sphere. Its seed
-//is spread round the axis instead, its own (near) symmetry.
+//is spread round the axis instead, its own (near) symmetry. The angle is a
+//uniform direction in the disc, by rejection again (no sin or cos).
 vec3 seedPoint( uint index, uint salt, vec3 start, float radius, bool disc, bool spin )
 {
 	vec3 p = start + radius * ball( index, salt, disc );
 	if( spin )
 	{
-		float a = 6.28318530718 * hash01( index, salt ^ 0x5bd1e995u );
-		p.xy    = vec2( cos( a ) * p.x - sin( a ) * p.y, sin( a ) * p.x + cos( a ) * p.y );
+		vec3 d = ball( index, salt ^ 0x5bd1e995u, true );
+		float r = length( d.xy );
+		vec2 cs = r > 1.0e-3 ? d.xy / r : vec2( 1.0, 0.0 );
+		p.xy    = vec2( cs.x * p.x - cs.y * p.y, cs.y * p.x + cs.x * p.y );
 	}
 	return p;
 }

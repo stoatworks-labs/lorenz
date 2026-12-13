@@ -568,6 +568,7 @@ struct Rig
 		Set( PT_ORBIT_SYNC, static_cast< float >( Sync::Off ) );
 		Set( PT_COUNT, 0.0f );
 		Set( PT_TRAIL, 0.0f );
+		Set( PT_ZOOM, ParamFromZoom( 1.0 ) );   //the Over's default is 1.5
 		Set( PT_GLOW, 0.0f );
 		Set( PT_GRAIN, 0.0f );
 		Set( PT_HUE, 0.0f );

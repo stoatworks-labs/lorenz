@@ -2276,8 +2276,8 @@ int runNegative()
 //===========================================================================
 int runBench()
 {
-	std::printf( "\n=== bench: ms a frame, glFinish both sides, 20 warm-up frames then 60 at 60 fps (Speed 1x, Glow on)\n" );
-	std::printf( "  %-30s %9s %9s %9s\n", "", "720p", "1080p", "4K" );
+	std::printf( "\n=== bench: ms a frame, glFinish both sides, 60 frames at 60 fps (Speed 1x, Glow on): just after Reset / spread (30 model s on)\n" );
+	std::printf( "  %-30s %14s %14s %14s\n", "", "720p", "1080p", "4K" );
 	struct Row
 	{
 		const char* name;
@@ -2301,13 +2301,22 @@ int runBench()
 			rig.Init( size.first, size.second );
 			for( const auto& s : row.set )
 				rig.Set( s.first, s.second );
+			auto time60 = [ & ]() {
+				glFinish();
+				const auto start = std::chrono::steady_clock::now();
+				rig.Render( 60 );
+				glFinish();
+				return std::chrono::duration< double, std::milli >( std::chrono::steady_clock::now() - start ).count() / 60.0;
+			};
+			//Just after a Reset the cloud is the seed ball: every point lands
+			//on a few hundred pixels and the additive blends queue on them.
+			//Then spread, 30 model seconds on: the steady cost.
 			rig.Render( 20 );
-			glFinish();
-			const auto start = std::chrono::steady_clock::now();
-			rig.Render( 60 );
-			glFinish();
-			const double ms = std::chrono::duration< double, std::milli >( std::chrono::steady_clock::now() - start ).count() / 60.0;
-			std::printf( " %9.2f", ms );
+			const double seeded = time60();
+			rig.Warm( 30.0 );
+			rig.Render( 5 );
+			const double spread = time60();
+			std::printf( " %6.2f /%6.2f", seeded, spread );
 			std::fflush( stdout );
 		}
 		std::printf( "\n" );

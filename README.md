@@ -5,8 +5,9 @@
 > **Resolume Arena 7.29.0 on macOS** once (2026-12-13, driven over REST; see
 > [Status](#status)): both plugins register, every control acts in Arena's output,
 > Speed and Orbit keep the clock at Arena's ~120 fps, Orbit Sync follows Arena's
-> tempo, and the Over at Mix 0 is the clip in every pixel. Never in Avenue, never
-> built on Windows. Everything else below is
+> tempo, and the Over at Mix 0 is the clip in every pixel. Never in Avenue. The
+> Windows build compiles in the release workflow (first time, clean); it has not
+> yet been loaded into Arena on Windows. Everything else below is
 > measured by an offline harness that drives the real plugin class in a headless
 > GL context, and by a host-shaped loader (oxbow) that reads both registrations
 > back the way a host does and renders through them. `lztest --rk4` holds one
@@ -224,7 +225,8 @@ read (64k points).
 ## Status
 
 **v0.1.0, 2026-12-13, and honestly early.** Run in Resolume Arena 7.29.0 on
-macOS once (below); never in Avenue, never built on Windows. A host-shaped loader (oxbow) reads both plugins'
+macOS once (below); never in Avenue. Windows compiles in the release workflow
+(windows-2022, MSVC, GLEW from vcpkg) but has not yet been run in Arena. A host-shaped loader (oxbow) reads both plugins'
 names, ids and types from the universal bundles and renders through them.
 Everything below was built and measured on macOS (Apple Silicon, Metal-backed
 OpenGL 4.1), at 640x360 and 320x180 unless it says otherwise.
@@ -237,7 +239,8 @@ The build at `76637be`, in Arena 7.29.0 on an Apple M4 Max at about 120 fps (a
 (1920x1080) monitor snapshots:
 
 - **Registration.** `SW Lorenz` (LZ01, source) and `SW Lorenz Over` (LZ02,
-  effect) load and register. All 27 and 33 parameters arrive as declared, with
+  effect) load and register. All 27 and 33 parameters arrive as declared (28 and 34 in
+  the release, which adds the User guide button), with
   every default as `lztest --list` gives it (the Over gains Arena's own Opacity).
   Nothing from either plugin in Arena's log.
 - **The picture is the harness's.** After 20 s, Arena's default and the
@@ -280,7 +283,7 @@ The offline harness:
 
 | check | what is required | measured |
 | --- | --- | --- |
-| `--offline` | 27 / 33 parameters, names ≤ 16; mappings invert; RK4 stable on every flow (h·‖J‖_F < 2; RK4's limit 2.785) | mappings exact; worst h·‖J‖_F 1.113 (Rössler Funnel); a 1 s stall takes 256 steps and drops 744 |
+| `--offline` | 28 / 34 parameters, names ≤ 16; mappings invert; RK4 stable on every flow (h·‖J‖_F < 2; RK4's limit 2.785) | mappings exact; worst h·‖J‖_F 1.113 (Rössler Funnel); a 1 s stall takes 256 steps and drops 744 |
 | `--rk4` | one point of each system within 4× a derived float-rounding bound of double RK4, up to its Lyapunov horizon | worst error / bound: Lorenz 0.23, Aizawa 0.03, Thomas 0.25, Halvorsen 0.03, Rössler 0.24, Dadras 0.25, Chen 0.10, Clifford 0.11, De Jong 0.23; Lorenz's horizon 14.1 model s |
 | `--lyapunov` | 2048 GPU pairs (Benettin): the first 256 within 4 standard errors of a CPU float run on the same pairs; published values within their last digit | Lorenz 0.9050 ± 0.0002 (published 0.9056); Lorenz Wolf 1.5012 (1.50); Rössler 0.0714 (0.0714); Rössler Wolf 0.0886 (0.090); Chen 2.0302 (2.0272); Aizawa 0.0951; Thomas 0.0166; Halvorsen 0.6817; Dadras 0.3993; Clifford 0.2911; De Jong 0.3588 |
 | `--measure` | the cloud's statistics are the attractor's time averages | Lorenz ⟨z⟩ 23.525 against 23.538 (bound 0.137); ⟨x²⟩ 62.699 against 62.767 = β⟨z⟩ (bound 1.119); z histogram χ² 21.6 on 21 df (bound 59.9); Clifford density L1 0.0287 (noise alone 0.0289, bound 0.0325); De Jong 0.0206 (0.0203, 0.0239) |
@@ -362,7 +365,7 @@ are universal (arm64 + x86_64); Windows needs GLEW via vcpkg.
     tools/verify.sh                                 all of it, from a fresh universal build
 
 <!-- attributions:start -->
-This project is built on other people's work -- see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+This project is built on other people's work — see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 <!-- attributions:end -->
 
 ## Licence

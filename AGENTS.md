@@ -281,7 +281,8 @@ through `AdvanceForTest`: no frame timing can leak into a measurement.
   defaults, the clock at ~120 fps, Orbit Sync's bar phase, Mix 0, Colour By
   Clip's landing, motion steering and every control were checked there. Avenue,
   Windows and other Arena versions are still assumed.
-- **Windows** has never been built. The CMake has the WIN32 branch from coralline.
+- **Windows** compiles in release.yml (windows-2022, first time clean, 2026-12-13);
+  the CMake's WIN32 branch is coralline's.
 - **Unpublished exponents** (Aizawa, Thomas, Halvorsen, Dadras, Clifford, De
   Jong) are held to the CPU references only, not to the literature.
 - **Hue, Glow, Grain, Background, Colour By Depth / Lobe / Age** are swept and

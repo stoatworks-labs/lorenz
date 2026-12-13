@@ -1559,8 +1559,11 @@ int runCount( const Perturb& perturb )
 		const double tol = 4.0 * spread / std::sqrt( 65536.0 );
 		bool same        = true;
 		for( const Run& r : runs )
-			same = same && std::isfinite( r.brightness ) && std::fabs( r.brightness - runs[ 1 ].brightness ) <= tol + 4.0 * kU;
-		Check( same, fmt( "%dx%d: mean density %.5f / %.5f / %.5f at 64k / 1M / 4M (bound %.5f: the splat mass's spread %.3f over sqrt 64k)",
+			same = same && std::isfinite( r.brightness ) && std::fabs( r.brightness - 1.0 ) <= tol + 4.0 * kU;
+		//The gain is W H / ( N pi R^2 / 3 ): each point adds W H / N in all,
+		//so with every point in the frame (the unit sphere is) the mean
+		//density is 1 at every Count, up to where in its pixel each lands.
+		Check( same, fmt( "%dx%d: mean density %.5f / %.5f / %.5f at 64k / 1M / 4M, want 1 (bound %.5f: the splat mass's spread %.3f over sqrt 64k)",
 		                  size.first, size.second, runs[ 0 ].brightness, runs[ 1 ].brightness, runs[ 2 ].brightness, tol, spread ) );
 		const double r16 = runs[ 0 ].noise / runs[ 1 ].noise, r4 = runs[ 1 ].noise / runs[ 2 ].noise;
 		Check( std::isfinite( r16 ) && std::isfinite( r4 ) && std::fabs( r16 / 4.0 - 1.0 ) <= 0.1 && std::fabs( r4 / 2.0 - 1.0 ) <= 0.1,
@@ -2508,7 +2511,7 @@ int main( int argc, char** argv )
 	bool over = false, beat = false, moving = false;
 	double bpm = 120.0;
 	int filmFrames = 0;
-	std::string mode, scriptPath, clipPath;
+	std::string mode, scriptPath, clipPath, dumpPath;
 
 	for( int i = 1; i < argc; ++i )
 	{
@@ -2526,6 +2529,7 @@ int main( int argc, char** argv )
 			             "  --beat            drive a 120 BPM transport\n"
 			             "  --moving          the Over's portrait sways side to side, once a second\n"
 			             "  --set \"Name=V\"    a parameter by name; an option by number or element name\n"
+			             "  --dump PATH       write slot 0's state (float xyzw a point) instead of a PNG\n"
 			             "  --list            every parameter, kind and default, then exit\n"
 			             "  --presets         every Shape's parameters and normalisation, then exit\n"
 			             "  --table           Presets.inc, measured again (no GL)\n"
@@ -2545,6 +2549,8 @@ int main( int argc, char** argv )
 			frames = std::max( 1, std::atoi( argv[ ++i ] ) );
 		else if( argument == "--warm" && hasNext )
 			warm = std::max( 0.0, std::strtod( argv[ ++i ], nullptr ) );
+		else if( argument == "--dump" && hasNext )
+			dumpPath = argv[ ++i ];
 		else if( argument == "--clip" && hasNext )
 			clipPath = argv[ ++i ];
 		else if( argument == "--over" )
@@ -2660,6 +2666,15 @@ int main( int argc, char** argv )
 			}
 			if( !rig.Render( 1 ) || ( warm > 0.0 && !rig.Warm( warm ) ) || ( frames > 1 && !rig.Render( frames - 1 ) ) )
 				result = 1;
+			else if( !dumpPath.empty() )
+			{
+				const Floats state = rig.State( 0 );
+				FILE* file         = std::fopen( dumpPath.c_str(), "wb" );
+				const bool ok      = file && std::fwrite( state.data(), sizeof( float ), state.size(), file ) == state.size();
+				if( file )
+					std::fclose( file );
+				result = ok ? 0 : 1;
+			}
 			else if( writePng( outPath, width, height, rig.Output() ) )
 				std::printf( "wrote %s -- %s, %dx%d, %d frames\n", outPath.c_str(), over ? "Over" : "source", width, height, frames );
 			else

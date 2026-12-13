@@ -47,6 +47,22 @@ vec3 ball( uint index, uint salt, bool disc )
 	float s = sqrt( max( 1.0 - z * z, 0.0 ) );
 	return pow( u3, 1.0 / 3.0 ) * vec3( s * cos( phi ), s * sin( phi ), z );
 }
+
+//A seed: a ball (a map: a disc) about the start point. With Spin, turned
+//to a random angle about the system's z axis as well: Aizawa turns every
+//point about z at the same rate d, so a cloud seeded in a ball keeps its
+//angle for ever, a lump going round, and never draws the sphere. Its seed
+//is spread round the axis instead, its own (near) symmetry.
+vec3 seedPoint( uint index, uint salt, vec3 start, float radius, bool disc, bool spin )
+{
+	vec3 p = start + radius * ball( index, salt, disc );
+	if( spin )
+	{
+		float a = 6.28318530718 * hash01( index, salt ^ 0x5bd1e995u );
+		p.xy    = vec2( cos( a ) * p.x - sin( a ) * p.y, sin( a ) * p.x + cos( a ) * p.y );
+	}
+	return p;
+}
 )";
 
 //===========================================================================
@@ -123,13 +139,14 @@ uniform ivec2 Grid;
 uniform vec3 Start;
 uniform float SeedRadius;  //system units
 uniform int IsMap;
+uniform int Spin;
 out vec4 fragColour;
 
 void main()
 {
 	ivec2 c    = ivec2( gl_FragCoord.xy );
 	uint index = uint( c.y * Grid.x + c.x );
-	fragColour = vec4( Start + SeedRadius * ball( index, 0u, IsMap != 0 ), 0.0 );
+	fragColour = vec4( seedPoint( index, 0u, Start, SeedRadius, IsMap != 0, Spin != 0 ), 0.0 );
 }
 )";
 
@@ -154,6 +171,7 @@ uniform float SeedRadius;
 uniform vec4 Norm;
 uniform vec2 TiltCS;
 uniform uint StepSalt;
+uniform int Spin;
 out vec4 fragColour;
 
 void main()
@@ -185,7 +203,7 @@ void main()
 		if( !( dot( n, n ) < 2500.0 ) )
 		{
 			uint index = uint( c.y * Grid.x + c.x );
-			x          = Start + SeedRadius * ball( index, StepSalt + uint( i ), map );
+			x          = seedPoint( index, StepSalt + uint( i ), Start, SeedRadius, map, Spin != 0 );
 			age        = 0.0;
 		}
 	}

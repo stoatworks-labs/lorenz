@@ -183,8 +183,10 @@ LorenzPlugin::LorenzPlugin( bool effect ) :
 	// instantiate sweep pushes the DECLARED defaults into every instance.
 	//
 	// The source: Lorenz, coloured by speed in Ember, orbiting slowly.
-	// The Over: the same cloud painted by the clip, over it, the clip's
-	// motion pushing it toward Aizawa.
+	// The Over: the same cloud nearer (Zoom 1.5) with a half-second Trail,
+	// painted by the clip on black (Swarm Only -- painted by the clip and
+	// laid Over it, the swarm is the clip's own colour on the clip, and
+	// vanishes), the clip's motion pushing it toward Aizawa.
 	//-------------------------------------------------------------------
 	params[ PT_SHAPE_A ]      = static_cast< float >( model::PresetIndex( "Lorenz" ) );
 	params[ PT_SHAPE_B ]      = static_cast< float >( model::PresetIndex( "Aizawa" ) );
@@ -193,23 +195,23 @@ LorenzPlugin::LorenzPlugin( bool effect ) :
 	params[ PT_SPEED ]        = ParamFromSpeed( 1.0 );
 	params[ PT_COUNT ]        = 4.0f;//1M
 	params[ PT_RESET ]        = 0.0f;
-	params[ PT_SEED_SIZE ]    = ParamFromSeedSize( 0.01 );
-	params[ PT_YAW ]          = ParamFromYaw( 20.0 );
-	params[ PT_PITCH ]        = ParamFromPitch( 12.0 );
-	params[ PT_ZOOM ]         = ParamFromZoom( 1.0 );
+	params[ PT_SEED_SIZE ]    = ParamFromSeedSize( 0.1 );
+	params[ PT_YAW ]          = ParamFromYaw( 0.0 );
+	params[ PT_PITCH ]        = ParamFromPitch( 8.0 );
+	params[ PT_ZOOM ]         = ParamFromZoom( isEffect ? 1.5 : 1.0 );
 	params[ PT_ORBIT ]        = ParamFromOrbit( 6.0 );
 	params[ PT_ORBIT_SYNC ]   = static_cast< float >( Sync::Off );
 	params[ PT_COLOUR_BY ]    = static_cast< float >( isEffect ? ColourBy::Clip : ColourBy::Speed );
 	params[ PT_PALETTE ]      = static_cast< float >( Palette::Ember );
 	params[ PT_HUE ]          = 0.0f;
-	params[ PT_EXPOSURE ]     = ParamFromExposure( 0.25 );
-	params[ PT_TRAIL ]        = 0.0f;
-	params[ PT_POINT_SIZE ]   = ParamFromPointSize( 1.5 );
+	params[ PT_EXPOSURE ]     = ParamFromExposure( 0.08 );
+	params[ PT_TRAIL ]        = isEffect ? ParamFromTrail( 0.5 ) : 0.0f;
+	params[ PT_POINT_SIZE ]   = ParamFromPointSize( 1.0 );
 	params[ PT_GLOW ]         = 0.25f;
 	params[ PT_GLOW_RADIUS ]  = ParamFromGlowRadius( 0.01 );
 	params[ PT_BACKGROUND ]   = static_cast< float >( Background::Black );
 	params[ PT_GRAIN ]        = 0.2f;
-	params[ PT_COMPOSITE ]    = static_cast< float >( Composite::Over );
+	params[ PT_COMPOSITE ]    = static_cast< float >( Composite::SwarmOnly );
 	params[ PT_MIX ]          = 1.0f;
 	params[ PT_MOTION_MORPH ] = 0.5f;
 	params[ PT_MOTION_SPEED ] = 0.3f;
@@ -412,6 +414,7 @@ void LorenzPlugin::SeedSlot( int slot, int presetIndex )
 	setVec3( seedShader, "Start", preset.start[ 0 ], preset.start[ 1 ], preset.start[ 2 ] );
 	setFloat( seedShader, "SeedRadius", SeedSizeFromParam( params[ PT_SEED_SIZE ] ) / preset.scale );
 	setInt( seedShader, "IsMap", model::Info( preset.system ).map ? 1 : 0 );
+	setInt( seedShader, "Spin", preset.system == model::System::Aizawa ? 1 : 0 );
 	quad.Draw();
 	slotPreset[ slot ]       = presetIndex;
 	SlotState& s             = frameState.slot[ slot ];
@@ -473,6 +476,7 @@ void LorenzPlugin::StepSlot( int slot, int steps )
 	setFloat( sh, "SeedRadius", SeedSizeFromParam( params[ PT_SEED_SIZE ] ) / preset.scale );
 	setVec4( sh, "Norm", preset.centre[ 0 ], preset.centre[ 1 ], preset.centre[ 2 ], preset.scale );
 	setVec2( sh, "TiltCS", std::cos( tilt ), std::sin( tilt ) );
+	setInt( sh, "Spin", system == model::System::Aizawa ? 1 : 0 );
 	int left = steps;
 	while( left > 0 )
 	{

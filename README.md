@@ -5,9 +5,9 @@
 > **Resolume Arena 7.29.0 on macOS** once (2026-12-13, driven over REST; see
 > [Status](#status)): both plugins register, every control acts in Arena's output,
 > Speed and Orbit keep the clock at Arena's ~120 fps, Orbit Sync follows Arena's
-> tempo, and the Over at Mix 0 is the clip in every pixel. Never in Avenue. The
-> Windows build compiles in the release workflow (first time, clean); it has not
-> yet been loaded into Arena on Windows. Everything else below is
+> tempo, and the Over at Mix 0 is the clip in every pixel. Never in Avenue. On
+> Windows, in Arena 7.27.1 on software rendering (the fleet's gate, on a build of the
+> tagged source), both plugins load, register and render. Everything else below is
 > measured by an offline harness that drives the real plugin class in a headless
 > GL context, and by a host-shaped loader (oxbow) that reads both registrations
 > back the way a host does and renders through them. `lztest --rk4` holds one
@@ -32,6 +32,38 @@ attractor into a swarm the clip paints and the performer's movement steers.
 <sub>SW Lorenz at its defaults: Lorenz from the front, a little to one side,
 coloured by speed, the Ember palette, 256k points, 60 model seconds in. Rendered by the plugin's offline harness
 (`lztest`), not captured from Resolume.</sub>
+
+<!-- downloads:start -->
+
+## Download
+
+**[v0.1.0](https://github.com/stoatworks-labs/lorenz/releases/tag/v0.1.0)** — prebuilt for macOS and Windows. Pick your platform:
+
+<details>
+<summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
+
+| Build | Download | Size |
+| --- | --- | --- |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`lorenz-0.1.0-macos-universal.dmg`](https://github.com/stoatworks-labs/lorenz/releases/download/v0.1.0/lorenz-0.1.0-macos-universal.dmg) | 492 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`lorenz-macos-universal.zip`](https://github.com/stoatworks-labs/lorenz/releases/latest/download/lorenz-macos-universal.zip) | 430 KB |
+
+</details>
+
+<details>
+<summary><b>Windows</b> — x64</summary>
+
+| Build | Download | Size |
+| --- | --- | --- |
+| x64 · .exe installer | [`lorenz-0.1.0-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/lorenz/releases/download/v0.1.0/lorenz-0.1.0-windows-x86_64-setup.exe) | 263 KB |
+| x64 · .zip archive | [`lorenz-windows-x86_64.zip`](https://github.com/stoatworks-labs/lorenz/releases/latest/download/lorenz-windows-x86_64.zip) | 251 KB |
+
+</details>
+
+All builds, checksums and release notes: [github.com/stoatworks-labs/lorenz/releases](https://github.com/stoatworks-labs/lorenz/releases).
+
+macOS builds are signed and notarised and open normally. The Windows builds are unsigned, so SmartScreen warns once.
+
+<!-- downloads:end -->
 
 ## The one idea
 
@@ -225,8 +257,8 @@ read (64k points).
 ## Status
 
 **v0.1.0, 2026-12-13, and honestly early.** Run in Resolume Arena 7.29.0 on
-macOS once (below); never in Avenue. Windows compiles in the release workflow
-(windows-2022, MSVC, GLEW from vcpkg) but has not yet been run in Arena. A host-shaped loader (oxbow) reads both plugins'
+macOS once (below); on Windows, built by the release workflow (windows-2022, MSVC,
+GLEW from vcpkg) and run through the fleet's Arena gate (below); never in Avenue. A host-shaped loader (oxbow) reads both plugins'
 names, ids and types from the universal bundles and renders through them.
 Everything below was built and measured on macOS (Apple Silicon, Metal-backed
 OpenGL 4.1), at 640x360 and 320x180 unless it says otherwise.
@@ -278,6 +310,23 @@ The build at `76637be`, in Arena 7.29.0 on an Apple M4 Max at about 120 fps (a
   A high Motion Gain saturates the steer, which holds the Morph still.
 - The descriptions Arena showed in that run still said "a million points";
   both now say up to four million, 256k by default.
+
+### In Resolume Arena 7.27.1, on Windows (2026-12-13)
+
+The release workflow's x64 DLLs built from the tagged commit (`6a8de63`, a
+workflow_dispatch run: MSVC builds are not byte-identical, so they are not the
+release's own files), through the fleet's Arena gate (plugin-bench's arenaprobe, on a
+Windows VM with software rendering, 320x240 grabs): 15 checks passed, none failed, two
+skipped. The release's own DLLs then loaded, registered and rendered with all 28
+controls as declared before the VM dropped off the network mid-run. Both plugins load and register as LZ01 source and LZ02 effect; all 28 and
+34 controls (35 with Arena's Opacity) arrive with the declared name, order, type, range
+and default; both render. 19 of the source's controls and 21 of the Over's
+move the picture, most of them held still (Speed 0, Orbit 0°/s, Grain 0) so the cloud is
+bit-still; Speed, Count and Trail are judged on the moving cloud, and the rest read
+inconclusive against it (Orbit and Hue on the source, Count, Orbit and Hue on the Over), not dead. Seed Size
+(it acts at the next Reset) and the Over's four motion controls (the gate's clip is a
+still) were skipped. Arena's log stays clean and Arena survives the run. Nothing on a
+Windows GPU, and nothing was timed.
 
 The offline harness:
 

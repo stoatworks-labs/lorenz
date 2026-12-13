@@ -281,8 +281,9 @@ through `AdvanceForTest`: no frame timing can leak into a measurement.
   defaults, the clock at ~120 fps, Orbit Sync's bar phase, Mix 0, Colour By
   Clip's landing, motion steering and every control were checked there. Avenue,
   Windows and other Arena versions are still assumed.
-- **Windows** compiles in release.yml (windows-2022, first time clean, 2026-12-13);
-  the CMake's WIN32 branch is coralline's.
+- **Windows** compiles in release.yml (windows-2022) and passes the fleet's Arena gate
+  (Arena 7.27.1, llvmpipe, 2026-12-13: 15 pass, 0 fail, 2 skip; plugin-bench
+  arena/expect/lorenz.json). Nothing on a Windows GPU, nothing timed there.
 - **Unpublished exponents** (Aizawa, Thomas, Halvorsen, Dadras, Clifford, De
   Jong) are held to the CPU references only, not to the literature.
 - **Hue, Glow, Grain, Background, Colour By Depth / Lobe / Age** are swept and

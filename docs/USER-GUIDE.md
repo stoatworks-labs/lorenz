@@ -23,8 +23,9 @@ from Resolume.*
 > declared with its default, every control changes Arena's own output, Speed runs in model
 > time a second and Orbit in degrees a second at Arena's ~120 fps, Orbit Sync follows Arena's
 > tempo, the Over at Mix 0 is the clip exactly, and Colour By Clip lands where the clip is.
-> The Windows build compiles in the release workflow, but hasn't yet been loaded into Arena on
-> Windows. Everything else is measured offline on an Apple Silicon Mac, by a harness
+> On Windows, in Arena 7.27.1 with software rendering (the fleet's test rig), both plugins
+> load, register and render, every control is as declared, and the controls move the
+> picture. Everything else is measured offline on an Apple Silicon Mac, by a harness
 > that drives the plugins' own classes in a headless GL context: one point of every system
 > against a double-precision reference, each attractor's Lyapunov exponent against the
 > published value, the cloud's statistics against the attractor's own, the same model at 60,

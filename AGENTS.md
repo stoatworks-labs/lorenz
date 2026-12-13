@@ -277,9 +277,11 @@ through `AdvanceForTest`: no frame timing can leak into a measurement.
 
 ## Assumed, not verified
 
-- **Never loaded into Resolume.** Registration, parameter display, the clock at
-  Arena's ~120 fps, `SetBeatInfo`'s bar phase, Arena's own Opacity on the Over:
-  all from the SDK's contract and oxbow, none from Arena.
+- **Arena on macOS once only** (7.29.0, 2026-12-13; README Status): registration,
+  defaults, the clock at ~120 fps, Orbit Sync's bar phase, Mix 0, Colour By
+  Clip's landing, motion steering and every control were checked there. Avenue,
+  Windows and other Arena versions are still assumed. The source's description
+  still says "A million points" (default 256k).
 - **Windows** has never been built. The CMake has the WIN32 branch from coralline.
 - **Unpublished exponents** (Aizawa, Thomas, Halvorsen, Dadras, Clifford, De
   Jong) are held to the CPU references only, not to the literature.

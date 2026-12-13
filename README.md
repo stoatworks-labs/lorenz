@@ -1,8 +1,12 @@
 # lorenz
 
 > **AI-assisted project.** This codebase was created with [Claude](https://claude.com/claude-code)
-> (Anthropic), directed and reviewed by a human author. **It has never been loaded
-> in Resolume** (Arena or Avenue), and never built on Windows. Everything below is
+> (Anthropic), directed and reviewed by a human author. It has been run in
+> **Resolume Arena 7.29.0 on macOS** once (2026-12-13, driven over REST; see
+> [Status](#status)): both plugins register, every control acts in Arena's output,
+> Speed and Orbit keep the clock at Arena's ~120 fps, Orbit Sync follows Arena's
+> tempo, and the Over at Mix 0 is the clip in every pixel. Never in Avenue, never
+> built on Windows. Everything else below is
 > measured by an offline harness that drives the real plugin class in a headless
 > GL context, and by a host-shaped loader (oxbow) that reads both registrations
 > back the way a host does and renders through them. `lztest --rk4` holds one
@@ -219,11 +223,60 @@ read (64k points).
 
 ## Status
 
-**v0.1.0, 2026-12-13, and honestly early.** Never loaded into Resolume Arena or
-Avenue; never built on Windows. A host-shaped loader (oxbow) reads both plugins'
+**v0.1.0, 2026-12-13, and honestly early.** Run in Resolume Arena 7.29.0 on
+macOS once (below); never in Avenue, never built on Windows. A host-shaped loader (oxbow) reads both plugins'
 names, ids and types from the universal bundles and renders through them.
 Everything below was built and measured on macOS (Apple Silicon, Metal-backed
 OpenGL 4.1), at 640x360 and 320x180 unless it says otherwise.
+
+
+### In Resolume Arena 7.29.0, on macOS (2026-12-13)
+
+The build at `76637be`, in Arena 7.29.0 on an Apple M4 Max at about 120 fps (a
+120 Hz display), driven over Arena's REST API and read back with full-resolution
+(1920x1080) monitor snapshots:
+
+- **Registration.** `SW Lorenz` (LZ01, source) and `SW Lorenz Over` (LZ02,
+  effect) load and register. All 27 and 33 parameters arrive as declared, with
+  every default as `lztest --list` gives it (the Over gains Arena's own Opacity).
+  Nothing from either plugin in Arena's log.
+- **The picture is the harness's.** After 20 s, Arena's default and the
+  harness's at 1920x1080 are the same two-lobe cloud with its two holes: frame
+  mean 9.5 against 8.6 levels, lit cover 0.16 against 0.14 (the orbit angles
+  differ), filling 0.89 of the frame height.
+- **Frozen is frozen.** At Speed 0 with the orbit stopped, only the grain moves;
+  at Grain 0 snapshots are identical, bit for bit. Reset twice gives the same
+  seed, bit for bit.
+- **Speed is model time a second.** From Reset, 0.5x for 2 s is bit-identical to
+  1x for 1 s, and 2x for 0.5 s matches it within the repeat floor (0.50 levels);
+  30% more or less time is 6 to 13 times further off.
+- **Orbit is degrees a second.** 5.006 s at −6°/s is undone by a Yaw of 30.0°
+  (30.04° expected, searched in quarter degrees); undoing it is bit-exact.
+- **Orbit Sync follows Arena's tempo.** At 8 Bars, two holds 4.26 s apart are
+  95.84° apart at 120 BPM (95.84° expected) and 47.77° at 60 BPM (47.77°).
+- **Every control acts in Arena's output**, against a noise floor of exactly
+  zero: 17 of the source's 22 at once; Shape B at Morph 1, Glow Radius under
+  Glow, Seed Size at the next Reset, Trail by its fade once the motion stops
+  (still at once at Trail 0), and Count by the grain after 8 s running (1M
+  against 256k: pixel-to-pixel grain 22 against 30, brightness within 6%).
+  Count keeps the cloud, so a new Count shows only as the copies spread.
+- **The Over at Mix 0 is the clip**: all 2 073 600 pixels identical to the bare
+  clip (Resolume's `Shop74/NoHopeJustFear_44.mov`, paused).
+- **Colour By Clip lands where the clip is.** On a card white only in its
+  top-left quadrant, Swarm Only lights 0.12 of the white quadrant and nothing
+  (0.0000) of the three black ones, though the cloud covers all four under
+  Colour By Speed; every lit pixel is the card's grey. Palette and Hue act
+  under the other Colour Bys, as they should not under Clip.
+- **Motion steers.** With the clip playing, Speed 0.125x, a seed speck travels
+  145 px in 1 s with Motion to Speed 0, 316 px at 0.5 and 422 px at 1 (4x is
+  the ceiling); with the clip paused, 145 px exactly. Motion to Morph moves a
+  swarm at Speed 0 only while the clip moves; at Motion Lag 0 it stops at once,
+  at 0.30 s it is bit-still 6.1 s later, at 1.62 s still moving after 25 s.
+  A high Motion Gain saturates the steer, which holds the Morph still.
+- **Not right yet:** the source's description in Arena still says "A million
+  points"; the default has been 256k since `76637be`.
+
+The offline harness:
 
 | check | what is required | measured |
 | --- | --- | --- |

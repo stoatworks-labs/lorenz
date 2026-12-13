@@ -134,16 +134,16 @@ Published PublishedLyapunov( int preset )
 	//Only values whose source is known; the rest are held to the double
 	//reference alone (AGENTS.md).
 	if( name == "Lorenz" )
-		return { 0.9056, "Sprott, Chaos and Time-Series Analysis (2003): 0.9056" };
+		return { 0.9056, 4, 1.0e-4, "Sprott, Chaos and Time-Series Analysis (2003)" };
 	if( name == "Lorenz Wolf" )
-		return { 1.50, "Wolf, Swift, Swinney and Vastano, Physica D 16 (1985): 1.50" };
+		return { 1.50, 2, 1.0e-2, "Wolf, Swift, Swinney and Vastano, Physica D 16 (1985)" };
 	if( name == "Rossler" )
-		return { 0.0714, "Sprott, Chaos and Time-Series Analysis (2003): 0.0714" };
+		return { 0.0714, 4, 1.0e-4, "Sprott, Chaos and Time-Series Analysis (2003)" };
 	if( name == "Chen" )
-		return { 2.0272, "Lu and Chen, Int. J. Bifurcation and Chaos 12 (2002): 2.0272" };
+		return { 2.0272, 4, 1.0e-4, "Lu and Chen, Int. J. Bifurcation and Chaos 12 (2002)" };
 	if( name == "Rossler Wolf" )
-		return { 0.090, "Wolf, Swift, Swinney and Vastano, Physica D 16 (1985): 0.090" };
-	return { 0.0, "" };
+		return { 0.090, 3, 1.0e-3, "Wolf, Swift, Swinney and Vastano, Physica D 16 (1985)" };
+	return { 0.0, 0, 0.0, "" };
 }
 
 bool MeasurePreset( System s, const double* p, const double from[ 3 ], double burn, double span, Measured& out )

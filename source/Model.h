@@ -238,6 +238,8 @@ StepPlan PlanSteps( double& owed, double seconds, double stepsPerSecond, int cap
 struct Published
 {
 	double lambda;
+	int decimals;      ///< as quoted: the last digit is the value's own error
+	double digit;      ///< 10^-decimals
 	const char* source;
 };
 Published PublishedLyapunov( int preset );

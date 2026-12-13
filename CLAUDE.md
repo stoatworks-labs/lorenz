@@ -59,7 +59,7 @@ step shader, the gain or focal-length formulas, or any check's bound.
   test and age run every step, so any split of steps into passes is bit-identical.
 - Normalisation is to the attractor's bounding sphere (not box): the camera's
   focal length is set so a unit sphere at distance 3.6 fills 0.95 of the half
-  height from any side.
+  height from any side; Lorenz alone is framed 1.4x closer (`model::FrameOf`).
 - The clip under a point is `texelFetch`ed at the landed pixel, never filtered.
 - GitHub Actions: `ci.yml` and `release.yml` are written but have never run. The
   repo has no remote. If it is ever pushed private, delete them first.

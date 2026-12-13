@@ -65,9 +65,11 @@ sends about one point in 65 536 out to 1.1–1.24 of its sphere and back, an
 excursion rarer than the table's one 20 000 s trajectory saw.
 
 **Camera.** A perspective orbit at distance D = 3.6 (`kDistance`) about the
-origin. Focal length f = Zoom · 0.95 · √(D² − 1): the tangent cone of a unit
-sphere at distance D has half-angle asin(1/D), so a unit sphere fills 0.95 of
-the half-height from any viewing direction. x is divided by the aspect.
+origin. Focal length f = Zoom · 0.95 · √(D² − 1) · frame: the tangent cone of a
+unit sphere at distance D has half-angle asin(1/D), so a unit sphere fills 0.95
+of the half-height from any viewing direction. `frame` is 1 for every system
+but Lorenz (1.4, `model::FrameOf`, Decisions); across systems it mixes with the
+Morph. `--camera` holds the analytic projection with it. x is divided by the aspect.
 Yaw turns about the vertical, then Pitch; Orbit adds degrees a second to Yaw;
 Orbit Sync sets Yaw from the bar phase (one turn in N bars).
 
@@ -127,21 +129,34 @@ hashed per-pixel offset, then over the Background.
 - **The Over defaults to Composite Swarm Only**, not Over. A cloud painted by
   the clip and laid over the same clip is the clip's own colour on the clip:
   it vanishes (first renders, and `over-skulls-over` with Colour By Speed shows
-  the alternative). The Over also defaults to Zoom 1.5 and Trail 0.5 s, so the
-  swarm covers more of the picture and the portrait builds up where it has
+  the alternative). Trail 0.5 s builds the portrait up where the swarm has
   been.
-- **The source's defaults:** Lorenz, B Aizawa, Speed 1x, Count 1M, Seed Size
-  0.1, Yaw 0°, Pitch 8°, Zoom 1, Orbit +6°/s, Colour By Speed, Ember, Exposure
-  0.08, Point Size 1, Glow 0.25, Grain 0.2. Exposure 0.25 and Point Size 1.5
-  (the first defaults) saturated Lorenz's wings into a flat sheet; at 0.08 the
-  two dark eyes and the bright folds show.
-- **Default Count 1M**, from `--bench` (this Mac, ms a frame, spread cloud):
-  1M is 2.2–4.3 ms at 720p–4K for the source and 2.2–5.5 for the Over; 4M is
-  9–14 ms. Arena renders at ~120 fps here, an 8.3 ms frame: 4M does not fit
-  it, 1M fits with room for the host and the rest of the deck. 4M is the
-  choice for a 60 fps show or a render. **Reset is the expensive moment**: the
-  seed ball lands every point on a few hundred pixels and the additive blends
-  queue there, 33 ms a frame at 4M 720p (8 ms at 1M) until the cloud spreads.
+- **The source's defaults** (changed 2026-12-13 after review: the first set
+  read as a soft V): Lorenz, B Aizawa, Speed 1x, Count 256k, Seed Size 0.1,
+  Yaw −20°, Pitch 10°, Zoom 1, Orbit −6°/s, Colour By Speed, Ember, Exposure
+  0.12, Point Size 1, Glow 0, Trail 0, Grain 0.2. Before: Count 1M, Yaw 0°,
+  Pitch 8°, Orbit +6°/s, Exposure 0.08, Glow 0.25 (and earlier still Exposure
+  0.25, Point Size 1.5).
+  - **The view.** Yaw 0 looks along y (x across, z up): the classic front
+    view, but Lorenz's wings lie in planes through the line joining its two
+    fixed points, (±8.5, ±8.5, 27), so from yaw 0 they are at 45° and read as
+    a V; at yaw +30–45 they are edge-on. −20° opens them side by side with both
+    holes, and the orbit runs negative so it widens first (edge-on is ~19 s
+    away, not ~8).
+  - **The framing.** `model::FrameOf`: Lorenz is drawn 1.4x closer than its
+    sphere (0.65 → ~0.9 of the frame height lit, the wings ~0.75). The sphere
+    still bounds every other system.
+  - **Why not crisp like the others.** Aizawa, Halvorsen and the maps are thin
+    sheets and curves; Lorenz's measure, projected, is genuinely soft (checked
+    by advancing the GPU cloud in double: the same). The textbook bands are
+    one trajectory's consecutive samples. The crispness available is grain:
+    256k points of 1 px, Glow 0, Exposure under saturation (1M at 0.08–0.25
+    saturated the core into fog).
+  - **Trail 0.** Tried 0.3–2 s at 64k–1M: the streaks overlap into the same
+    density. Kept 0; the gallery's `trail` (Halvorsen, 64k) shows streaks.
+- **The Over's defaults** differ in Colour By Clip, Composite Swarm Only,
+  Exposure 0.3 and Trail 0.5 s. Zoom is 1 (it was 1.5 before Lorenz's framing,
+  which now does the same).
 - **Seed Size default 0.1 of the box** (spec: "a small ball"): the slow systems
   (Thomas λ ≈ 0.017 in float, Aizawa 0.095) take minutes to spread from 0.001.
 - **Thomas's canonical b = 0.208186** is a knotted ribbon, not the lattice the

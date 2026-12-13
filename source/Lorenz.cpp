@@ -182,32 +182,35 @@ LorenzPlugin::LorenzPlugin( bool effect ) :
 	// Defaults FIRST, every one, before a single declaration: the SDK's
 	// instantiate sweep pushes the DECLARED defaults into every instance.
 	//
-	// The source: Lorenz, coloured by speed in Ember, orbiting slowly.
-	// The Over: the same cloud nearer (Zoom 1.5) with a half-second Trail,
-	// painted by the clip on black (Swarm Only -- painted by the clip and
-	// laid Over it, the swarm is the clip's own colour on the clip, and
-	// vanishes), the clip's motion pushing it toward Aizawa.
+	// The source: Lorenz from the front, a little to one side (Yaw -20,
+	// Pitch 10) so both wings and their holes sit side by side, orbiting
+	// slowly toward its widest view first; 256k points of 1 px, no glow, an
+	// exposure under saturation: a fine grain, not a fog.
+	// The Over: the same, with a half-second Trail, painted by the clip on
+	// black (Swarm Only -- painted by the clip and laid Over it, the swarm is
+	// the clip's own colour on the clip, and vanishes), the clip's motion
+	// pushing it toward Aizawa.
 	//-------------------------------------------------------------------
 	params[ PT_SHAPE_A ]      = static_cast< float >( model::PresetIndex( "Lorenz" ) );
 	params[ PT_SHAPE_B ]      = static_cast< float >( model::PresetIndex( "Aizawa" ) );
 	params[ PT_MORPH ]        = 0.0f;
 	params[ PT_MORPH_SYNC ]   = static_cast< float >( Sync::Off );
 	params[ PT_SPEED ]        = ParamFromSpeed( 1.0 );
-	params[ PT_COUNT ]        = 4.0f;//1M
+	params[ PT_COUNT ]        = 2.0f;//256k: fine grain, not a smooth fog
 	params[ PT_RESET ]        = 0.0f;
 	params[ PT_SEED_SIZE ]    = ParamFromSeedSize( 0.1 );
-	params[ PT_YAW ]          = ParamFromYaw( 0.0 );
-	params[ PT_PITCH ]        = ParamFromPitch( 8.0 );
-	params[ PT_ZOOM ]         = ParamFromZoom( isEffect ? 1.5 : 1.0 );
-	params[ PT_ORBIT ]        = ParamFromOrbit( 6.0 );
+	params[ PT_YAW ]          = ParamFromYaw( -20.0 );
+	params[ PT_PITCH ]        = ParamFromPitch( 10.0 );
+	params[ PT_ZOOM ]         = ParamFromZoom( 1.0 );
+	params[ PT_ORBIT ]        = ParamFromOrbit( -6.0 );
 	params[ PT_ORBIT_SYNC ]   = static_cast< float >( Sync::Off );
 	params[ PT_COLOUR_BY ]    = static_cast< float >( isEffect ? ColourBy::Clip : ColourBy::Speed );
 	params[ PT_PALETTE ]      = static_cast< float >( Palette::Ember );
 	params[ PT_HUE ]          = 0.0f;
-	params[ PT_EXPOSURE ]     = ParamFromExposure( 0.08 );
+	params[ PT_EXPOSURE ]     = ParamFromExposure( isEffect ? 0.3 : 0.12 );//the clip paints the cover: it wants near full
 	params[ PT_TRAIL ]        = isEffect ? ParamFromTrail( 0.5 ) : 0.0f;
 	params[ PT_POINT_SIZE ]   = ParamFromPointSize( 1.0 );
-	params[ PT_GLOW ]         = 0.25f;
+	params[ PT_GLOW ]         = 0.0f;
 	params[ PT_GLOW_RADIUS ]  = ParamFromGlowRadius( 0.01 );
 	params[ PT_BACKGROUND ]   = static_cast< float >( Background::Black );
 	params[ PT_GRAIN ]        = 0.2f;
@@ -749,7 +752,9 @@ FFResult LorenzPlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 	double pitchYaw[ 9 ], view[ 9 ];
 	multiply( rx, ry, pitchYaw );
 	multiply( rz, pitchYaw, view );
-	const double focal = ZoomFromParam( params[ PT_ZOOM ] ) * kFill * std::sqrt( kDistance * kDistance - 1.0 );
+	const double frameA = model::FrameOf( static_cast< model::System >( first.system ) );
+	const double frame  = drawMode == 2 ? ( 1.0 - t ) * frameA + t * model::FrameOf( static_cast< model::System >( second.system ) ) : frameA;
+	const double focal  = ZoomFromParam( params[ PT_ZOOM ] ) * kFill * std::sqrt( kDistance * kDistance - 1.0 ) * frame;
 	frameState.yaw      = yawTotal;
 	frameState.facing   = facing;
 	frameState.distance = kDistance;

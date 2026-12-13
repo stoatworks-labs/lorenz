@@ -1447,7 +1447,7 @@ int runBounds( const Perturb& perturb )
 			//shape's own (a Rossler disc seen edge-on is short); its rare z
 			//spikes set its sphere, which 64k points reach 0.83 of.
 			const bool ok = std::isfinite( reach ) && reach >= 0.8 && reach <= 1.05 && inside && fill >= 0.3 && fill <= 1.0;
-			if( !ok || i == 0 )
+			if( !ok || i == 0 || std::getenv( "LZTEST_VERBOSE" ) )
 				Check( ok, fmt( "%dx%d %-15s all but 1e-4 of the cloud within %.3f of its sphere (bound 0.8-1.05; the farthest point %.3f); lit %.2f frame heights (0.3-1), inside the frame: %s",
 				                size.first, size.second, p.name, reach, far, fill, inside ? "yes" : "no" ) );
 			if( i == model::PresetCount() - 1 )
@@ -1714,7 +1714,10 @@ int runCamera( const Perturb& perturb )
 			const double yawTotal = YawFromParam( ParamFromYaw( pose.yaw ) ) * kPi / 180.0;
 			const double yaw = facing * yawTotal, pitch = facing * PitchFromParam( ParamFromPitch( pose.pitch ) ) * kPi / 180.0;
 			const double roll = ( 1.0 - facing ) * yawTotal;
-			const double D = 3.6, F = ZoomFromParam( ParamFromZoom( pose.zoom ) ) * 0.95 * std::sqrt( D * D - 1.0 );
+			//The focal length: Zoom x 0.95 x sqrt( D^2 - 1 ) fits the unit
+			//sphere, times the system's framing (Lorenz 1.4).
+			const double frame = model::FrameOf( model::PresetAt( model::PresetIndex( pose.shape ) ).system );
+			const double D = 3.6, F = ZoomFromParam( ParamFromZoom( pose.zoom ) ) * 0.95 * std::sqrt( D * D - 1.0 ) * frame;
 			int hit = 0, tested = 0, onEdge = 0;
 			for( int i = 0; i < 64; ++i )
 			{

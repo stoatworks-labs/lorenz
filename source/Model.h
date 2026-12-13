@@ -259,6 +259,15 @@ struct Measured
 	long long steps;
 };
 bool MeasurePreset( System s, const double* p, const double from[ 3 ], double burn, double span, Measured& out );
+/// The camera's framing of a system at Zoom 1, on top of its bounding
+/// sphere. The sphere keeps any attractor in frame from any direction; Lorenz
+/// is far from round (its sphere is set by the wing tips, on a diagonal), so
+/// seen side on, as the orbit about its vertical sees it, it used only 0.65
+/// of the frame height. 1.4 brings it to ~0.9 lit (the soft wings ~0.75);
+/// its height does not change under the yaw orbit, so it stays in frame there.
+/// At pitches past ~40 deg its wing tips can leave the frame: that is the
+/// price, and Zoom takes it back. Every other system: 1.
+inline double FrameOf( System s ) { return s == System::Lorenz ? 1.4 : 1.0; }
 /// The burn-in and span --table and --bounds measure with: model time for
 /// a flow, iterations for a map.
 inline double TableBurn( System s ) { return Info( s ).map ? 1000.0 : 200.0; }

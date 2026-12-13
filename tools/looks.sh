@@ -34,7 +34,7 @@ look() {
 look defaults                1280x720 60
 
 # Every system, from a Seed Size of 0.3 so the slow ones fill in the warm-up.
-look lorenz                  1280x720 60   "Seed Size=1" "Yaw=0.5" "Pitch=0.5" "Palette=Bone"
+look lorenz                  1280x720 60   "Seed Size=1" "Palette=Bone" "Colour By=Lobe"
 look aizawa                  1280x720 400  "Shape A=Aizawa" "Seed Size=1" "Pitch=0.6" "Palette=Ice"
 look thomas-maze             1280x720 20000 "Shape A=Thomas Maze" "Count=256k" "Seed Size=1" "Palette=Verdigris" "Colour By=Lobe"
 look thomas                  1280x720 3000 "Shape A=Thomas" "Seed Size=1" "Palette=Bone"
@@ -60,11 +60,11 @@ look gradient-ground         1280x720 60   "Seed Size=1" "Shape A=Chen" "Backgro
 # portrait() in tools/lztest/main.cpp), then on a frame of Resolume's own
 # Shop74/NoHopeJustFear_44.mov (4 s in, exported with ffmpeg to
 # docs/clips/NoHopeJustFear_44-4s.png).
-look over-portrait-input     1280x720 60   --frames 120 --over "Mix=0"
-look over-portrait           1280x720 60   --frames 120 --over "Seed Size=1"
-look over-portrait-reveal    1280x720 60   --frames 120 --over "Seed Size=1" "Composite=Reveal" "Shape A=Halvorsen"
-look over-portrait-palette   1280x720 60   --frames 120 --over "Seed Size=1" "Composite=Over" "Colour By=Speed" "Palette=Ice"
-look over-skulls-input       1280x720 60   --frames 120 --over --clip "$CLIP" "Mix=0"
-look over-skulls             1280x720 60   --frames 120 --over --clip "$CLIP" "Seed Size=1"
-look over-skulls-reveal      1280x720 200  --frames 120 --over --clip "$CLIP" "Seed Size=1" "Composite=Reveal" "Shape A=Halvorsen" "Zoom=0.7"
-look over-skulls-over        1280x720 60   --frames 120 --over --clip "$CLIP" "Seed Size=1" "Composite=Over" "Colour By=Speed" "Palette=Ice"
+look over-portrait-input     1280x720 60   --frames 300 --over "Mix=0"
+look over-portrait           1280x720 60   --frames 300 --over "Seed Size=1"
+look over-portrait-reveal    1280x720 60   --frames 300 --over "Seed Size=1" "Composite=Reveal" "Shape A=Halvorsen"
+look over-portrait-palette   1280x720 60   --frames 300 --over "Seed Size=1" "Composite=Over" "Colour By=Speed" "Palette=Ice"
+look over-skulls-input       1280x720 60   --frames 300 --over --clip "$CLIP" "Mix=0"
+look over-skulls             1280x720 60   --frames 300 --over --clip "$CLIP" "Seed Size=1"
+look over-skulls-reveal      1280x720 200  --frames 300 --over --clip "$CLIP" "Seed Size=1" "Composite=Reveal" "Shape A=Halvorsen" "Zoom=0.7"
+look over-skulls-over        1280x720 60   --frames 300 --over --clip "$CLIP" "Seed Size=1" "Composite=Over" "Colour By=Speed" "Palette=Ice"

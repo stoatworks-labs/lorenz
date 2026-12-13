@@ -22,10 +22,10 @@ Strange attractors for Resolume Arena/Avenue, as two FFGL plugins from one
 core: **SW Lorenz**, a source, and **SW Lorenz Over**, an effect that turns the
 attractor into a swarm the clip paints and the performer's movement steers.
 
-![The Lorenz attractor seen face on: two ember-orange wings with dark eyes, the cooler cream edges where the points move fastest, on black](docs/looks/defaults.png)
+![The Lorenz butterfly seen from the front: two ember-orange wings side by side, each with its dark hole, a fine grain of points, cream at the edges where they move fastest, on black](docs/looks/defaults.png)
 
-<sub>SW Lorenz at its defaults: Lorenz, coloured by speed, the Ember palette, a
-million points, 60 model seconds in. Rendered by the plugin's offline harness
+<sub>SW Lorenz at its defaults: Lorenz from the front, a little to one side,
+coloured by speed, the Ember palette, 256k points, 60 model seconds in. Rendered by the plugin's offline harness
 (`lztest`), not captured from Resolume.</sub>
 
 ## The one idea
@@ -53,7 +53,10 @@ dark voids all fall out.
 - **Every attractor fills the frame at Zoom 1.** Each shape is normalised by its
   measured bounding sphere (centre and radius from a long double-precision run,
   in `source/Presets.inc`), and the camera's focal length is set so that sphere
-  fits the frame from every side.
+  fits the frame from every side. Lorenz alone is framed 1.4x closer: its
+  sphere is set by the wing tips on a diagonal, and seen from the side, as the
+  orbit about its vertical sees it, it used only 0.65 of the frame height.
+  Past a pitch of about 40° its wing tips can leave the frame.
 - **Speed is model time a second, never a frame.** Each system has a time scale
   so 1x turns it over at a similar pace on screen (a Lorenz loop is 0.7 time
   units, a Thomas circuit 30). A host at 60, 118 or 144 fps runs the same steps
@@ -66,14 +69,14 @@ dark voids all fall out.
 
 ![The harness's synthetic portrait through a moving cloud of points, each point the colour of the face, shirt or wall where it lands, on black](docs/looks/over-portrait.png)
 
-<sub>SW Lorenz Over at its defaults, Seed Size 1: a million points, each the
+<sub>SW Lorenz Over at its defaults, Seed Size 1: 256k points, each the
 colour of the clip at the pixel it lands on, on black (Swarm Only), the clip's
 motion pushing Lorenz toward Aizawa. The clip is the harness's synthetic
 portrait (made in code: no photograph is involved).</sub>
 
 ### The Over
 
-**The attractor is a swarm of a million points that the clip paints, and that
+**The attractor is a swarm of points (up to 4M) that the clip paints, and that
 the performer's movement steers.**
 
 - **Colour By Clip** (the Over's default): each point takes the clip's colour at
@@ -101,7 +104,7 @@ the `--set` values shown, `--warm` model seconds in
 | look | warm | settings |
 | --- | --- | --- |
 | [defaults](docs/looks/defaults.png) | 60 | (none: Lorenz, Colour By Speed, Ember) |
-| [lorenz](docs/looks/lorenz.png) | 60 | `Seed Size=1` `Yaw=0.5` `Pitch=0.5` `Palette=Bone` |
+| [lorenz](docs/looks/lorenz.png) | 60 | `Seed Size=1` `Palette=Bone` `Colour By=Lobe` |
 | [aizawa](docs/looks/aizawa.png) | 400 | `Shape A=Aizawa` `Seed Size=1` `Pitch=0.6` `Palette=Ice` |
 | [thomas](docs/looks/thomas.png) | 3000 | `Shape A=Thomas` `Seed Size=1` `Palette=Bone` |
 | [thomas-maze](docs/looks/thomas-maze.png) | 20000 | `Shape A=Thomas Maze` `Count=256k` `Seed Size=1` `Palette=Verdigris` `Colour By=Lobe` |
@@ -183,10 +186,10 @@ scale.
   Sync (*Off, 1, 2, 4, 8 Bars*: Morph runs 0 to 1 and back over that many bars,
   on the host's tempo).
 - **Time:** Speed (0–4x, square-law; 1x at the default), Count (*64k, 128k,
-  256k, 512k, 1M, 2M, 4M* points; 1M at the default), Reset, Seed Size
+  256k, 512k, 1M, 2M, 4M* points; 256k at the default), Reset, Seed Size
   (0.0001–0.3 of the box, geometric; 0.1 at the default).
 - **Camera:** Yaw (±180°), Pitch (±85°), Zoom (0.25–4x), Orbit (±90° a second,
-  signed square-law; +6°/s at the default), Orbit Sync (*Off, 1, 2, 4, 8 Bars*:
+  signed square-law; −6°/s at the default, toward Lorenz's widest view first), Orbit Sync (*Off, 1, 2, 4, 8 Bars*:
   one turn in that many bars, landing on the bar).
 - **Look:** Colour By (*Speed, Depth, Lobe, Age*; the Over adds *Clip*), Palette
   (*Bone, Ember, Ice, Verdigris, Rose, Mono*), Hue (0–360°), Exposure
@@ -197,8 +200,22 @@ scale.
   the clip exactly), Motion to Morph, Motion to Speed, Motion Gain (0.05–50,
   geometric), Motion Lag (0–2 s).
 
-The Over's defaults differ from the source's in four places: Colour By Clip,
-Composite Swarm Only, Zoom 1.5 and Trail 0.5 s.
+The source's defaults: Lorenz, Yaw −20°, Pitch 10°, Zoom 1, Orbit −6°/s,
+256k points, Colour By Speed, Ember, Exposure 0.12, Point Size 1 px, Glow 0,
+Trail 0, Grain 0.2. The Over's differ in four places: Colour By Clip,
+Composite Swarm Only, Exposure 0.3 (the clip paints the cover, so it wants it
+near full) and Trail 0.5 s.
+
+**Why the Lorenz default is grain, not a smooth sheet.** A cloud of points on
+the Lorenz attractor is its invariant measure, and in projection that measure
+is soft: the fine spiral bands of the textbook pictures are one trajectory's
+consecutive samples, which a cloud of independent points does not have (a
+double-precision cloud, advanced exactly, projects the same). A million points
+at a saturating exposure read as fog; 256k points of 1 px, no glow, an
+exposure under saturation, read as a fine grain with a crisp butterfly
+outline. Trail stays 0 by default: with this many points the streaks overlap
+into the same density, and the gallery's `trail` look shows where they do
+read (64k points).
 
 ## Status
 
@@ -214,7 +231,7 @@ OpenGL 4.1), at 640x360 and 320x180 unless it says otherwise.
 | `--rk4` | one point of each system within 4× a derived float-rounding bound of double RK4, up to its Lyapunov horizon | worst error / bound: Lorenz 0.23, Aizawa 0.03, Thomas 0.25, Halvorsen 0.03, Rössler 0.24, Dadras 0.25, Chen 0.10, Clifford 0.11, De Jong 0.23; Lorenz's horizon 14.1 model s |
 | `--lyapunov` | 2048 GPU pairs (Benettin): the first 256 within 4 standard errors of a CPU float run on the same pairs; published values within their last digit | Lorenz 0.9050 ± 0.0002 (published 0.9056); Lorenz Wolf 1.5012 (1.50); Rössler 0.0714 (0.0714); Rössler Wolf 0.0886 (0.090); Chen 2.0302 (2.0272); Aizawa 0.0951; Thomas 0.0166; Halvorsen 0.6817; Dadras 0.3993; Clifford 0.2911; De Jong 0.3588 |
 | `--measure` | the cloud's statistics are the attractor's time averages | Lorenz ⟨z⟩ 23.525 against 23.538 (bound 0.137); ⟨x²⟩ 62.699 against 62.767 = β⟨z⟩ (bound 1.119); z histogram χ² 21.6 on 21 df (bound 59.9); Clifford density L1 0.0287 (noise alone 0.0289, bound 0.0325); De Jong 0.0206 (0.0203, 0.0239) |
-| `--bounds` | the table re-measures; every shape in its sphere and filling 0.3–1 of the frame at Zoom 1 | centres within 0.0002, scales 0.00%; all 23 shapes in (Lorenz: 0.951 of its sphere, 0.65 frame heights) |
+| `--bounds` | the table re-measures; every shape in its sphere and filling 0.3–1 of the frame at Zoom 1 | centres within 0.0002, scales 0.00%; all 23 shapes in (Lorenz: 0.951 of its sphere, 0.91 frame heights lit at its 1.4x framing) |
 | `--fps` | 10 s at 60, 118 and 144 fps: the same model time, orbit and statistics | model time 6.0000 / 5.9950 / 6.0000 (one step); orbit 59.999985° at all three; equal step counts bit-identical |
 | `--count` | the same brightness at 64k, 1M and 4M; noise as 1/√N | mean density 1.00000 / 0.99998 / 0.99997 (bound 0.00093); noise ratios 3.94 (want 4) and 2.01 (want 2) |
 | `--morph` | Morph 0 and 1 are A and B alone, bit for bit; the midpoint interpolates | bit-exact at both ends, one system and two; midpoint σ 13, ρ 36.96, β 3.3333 |
@@ -237,15 +254,16 @@ OpenGL 4.1), at 640x360 and 320x180 unless it says otherwise.
 
 | | 720p | 1080p | 4K |
 | --- | --- | --- | --- |
-| source, Lorenz, 1M (the default) | 8.30 / 2.33 | 5.79 / 2.16 | 4.64 / 4.29 |
+| source, Lorenz, 1M | 8.30 / 2.33 | 5.79 / 2.16 | 4.64 / 4.29 |
 | source, Lorenz, 4M | 32.86 / 9.19 | 22.79 / 9.11 | 12.72 / 12.41 |
 | source, Chen, 4M | 12.53 / 8.76 | 10.90 / 8.48 | 11.60 / 14.15 |
 | source, Lorenz to Aizawa, 4M | 10.28 / 7.59 | 9.94 / 9.24 | 13.08 / 12.23 |
-| Over, defaults, 1M | 5.75 / 2.20 | 4.29 / 2.67 | 5.74 / 5.51 |
+| Over, 1M | 5.75 / 2.20 | 4.29 / 2.67 | 5.74 / 5.51 |
 | Over, 4M | 22.57 / 9.51 | 14.52 / 10.40 | 12.90 / 12.70 |
 
-Count defaults to 1M: Arena renders at ~120 fps on this Mac, an 8.3 ms frame,
-which 4M does not fit. Use 4M for a 60 fps show or an offline render. A Reset
+Count defaults to 256k, for the look (above); 1M fits Arena's ~120 fps on
+this Mac (an 8.3 ms frame) with room to spare, and 4M does not. Use 4M for a
+60 fps show or an offline render. A Reset
 is the expensive moment: every point starts in the seed ball, on a few hundred
 pixels, until the cloud spreads.
 
